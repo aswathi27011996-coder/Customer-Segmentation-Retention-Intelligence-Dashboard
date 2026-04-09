@@ -7,6 +7,7 @@ from plotly.subplots import make_subplots
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 import warnings
+import os
 warnings.filterwarnings('ignore')
 
 # ─────────────────────────────────────────────
@@ -53,7 +54,15 @@ st.markdown("""
 # ─────────────────────────────────────────────
 @st.cache_data
 def load_and_process_data():
-    df = pd.read_csv('store_sales_data (2).csv')
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))  # root of app.py
+    file_path = os.path.join(BASE_DIR, "store_sales_data (2).csv")
+
+    if not os.path.exists(file_path):
+        st.error(f"CSV file not found at: {file_path}")
+        st.stop()
+
+    df = pd.read_csv(file_path)
+
     df['Order Date'] = pd.to_datetime(df['Order Date'])
     df['Ship Date'] = pd.to_datetime(df['Ship Date'])
     df['Order_Year'] = df['Order Date'].dt.year
@@ -90,6 +99,7 @@ def load_and_process_data():
         else: return 'Potential Loyalists'
 
     rfm['Segment_Label'] = rfm.apply(label_segment, axis=1)
+
     return df, rfm
 
 df, rfm = load_and_process_data()
